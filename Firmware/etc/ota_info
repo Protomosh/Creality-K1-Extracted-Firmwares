@@ -1,4 +1,4 @@
-ota_version=2.3.5.27
+ota_version=2.3.5.33
 ota_board_name=CR4CU220812S11
-ota_compile_time=2025 01.20 19:57:18
+ota_compile_time=2025 03.05 10:50:55
 ota_site=http://192.168.43.52/ota/board_test

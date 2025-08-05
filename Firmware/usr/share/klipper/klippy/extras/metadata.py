@@ -1151,7 +1151,9 @@ def get_slicer(file_path: str) -> Tuple[BaseSlicer, Dict[str, str]]:
             footer_data = f.read()
         elif size > READ_SIZE:
             if type(slicer) == Creality:
-                footer_data = header_data
+                # footer_data = header_data
+                f.seek(size - READ_SIZE)
+                footer_data = f.read()
             else:
                 remaining = size - READ_SIZE
                 footer_data = header_data[remaining - READ_SIZE:] + f.read()

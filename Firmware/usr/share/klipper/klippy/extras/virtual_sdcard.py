@@ -31,6 +31,7 @@ class VirtualSD:
         self.must_pause_work = self.cmd_from_sd = False
         self.next_file_position = 0
         self.work_timer = None
+        self.resum_empty_print_flag = False
         # Error handling
         gcode_macro = self.printer.load_object(config, 'gcode_macro')
         self.on_error_gcode = gcode_macro.load_template(
@@ -50,7 +51,10 @@ class VirtualSD:
         self.gcode.register_command(
             "SHOW_GCODE_FLUSH", self.cmd_SHOW_GCODE_FLUSH,
             desc=self.cmd_SHOW_GCODE_FLUSH_help)
-        self.count_G1 = 0 
+        self.gcode.register_command(
+            "SDCARD_RESUM_EMPTY_PRINT_FLAG", self.cmd_SDCARD_RESUM_EMPTY_PRINT_FLAG,
+        )
+        self.count_G1 = 0
         self.count_line = 0
         self.do_resume_status = False
         self.eepromWriteCount = 1
@@ -262,6 +266,10 @@ class VirtualSD:
             logging.warning('Error in getting flushing parameters')
             return
         self.gcode.respond_info("shwo gcode flush para: %s" % (flush_para))
+
+    def cmd_SDCARD_RESUM_EMPTY_PRINT_FLAG(self, gcmd):
+        self.resum_empty_print_flag = True
+        logging.info("resum_empty_print_flag")
 
     def load_gcode_metadata(self, file_path=""):
         self.gcode_metadata = self.get_print_file_metadata(file_path)
@@ -968,14 +976,10 @@ class VirtualSD:
                 logging.warning(f'Move z not clear, move_z:{box_obj.box_action.box_save.move_z}')
             box_obj.box_action.box_save.move_z = None
             box_obj.record_tn_move_z(0)
-            extruder_filament = box_obj.box_action.get_filament_sensor_detect()
             if cfs_enable:
                 if box_obj.box_action.box_save.last_err is not None:
                     logging.warning(f'error occurred before work handler while loop, last_err:{box_obj.box_action.box_save.last_err}')
                     need_pause=True
-            elif not extruder_filament:
-                logging.warning(f'extruder filament not detected, run script PAUSE')
-                need_pause=True
             if need_pause and not self.must_pause_work:
                 try:
                     self.cmd_from_sd = True
@@ -985,6 +989,7 @@ class VirtualSD:
                 finally:
                     self.cmd_from_sd = False
 
+        self.resum_empty_print_flag = False
         toolhead = self.printer.lookup_object('toolhead')
         start_time = interval_start_time = self.reactor.monotonic()
         self.last_layer = self.layer
@@ -1123,15 +1128,18 @@ class VirtualSD:
         self.eepromWriteCount = 1
         self.work_timer = None
         self.cmd_from_sd = False
+
         if error_message is not None:
             self.print_stats.note_error(error_message)
         elif self.current_file is not None:
             if self.is_cancel:
                 self.print_stats.note_cancel()
+                self.first_tnn_finished = False
             else:
                 self.print_stats.note_pause()
         else:
             self.print_stats.note_complete()
+            self.first_tnn_finished = False
         self.work_handler_dispatch = None
         return self.reactor.NEVER
 
