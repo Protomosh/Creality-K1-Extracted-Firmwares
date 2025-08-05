@@ -348,11 +348,38 @@ if [ $? != 0 ]; then
 fi
 
 # 比较本地ota版本和服务器的ota版本
-if [ $current_version -ge $ota_current_version ]; then
-    echo "ota not update: current version is newest $current_version $ota_current_version"
+echo "ota_current_version: $ota_current_version"
+echo "current_version: $current_version"
+ota_major=$(echo "$ota_current_version" | cut -d'.' -f1)
+ota_minor=$(echo "$ota_current_version" | cut -d'.' -f2)
+ota_patch=$(echo "$ota_current_version" | cut -d'.' -f3)
+ota_build=$(echo "$ota_current_version" | cut -d'.' -f4)
+ota_fives=$(echo "$ota_current_version" | cut -d'.' -f5)
+
+cur_major=$(echo "$current_version" | cut -d'.' -f1)
+cur_minor=$(echo "$current_version" | cut -d'.' -f2)
+cur_patch=$(echo "$current_version" | cut -d'.' -f3)
+cur_build=$(echo "$current_version" | cut -d'.' -f4)
+cur_fives=$(echo "$current_version" | cut -d'.' -f5)
+
+if [ "$ota_major" -lt "$cur_major" ] && [ "$ota_major" -lt "2" ]; then
+    echo "ota_major <  cur_major  && ota_major < 2. "
     local_on_ota_stop version_is_new
-    exit 2
+    exit 1
+elif [ "$ota_major" -eq "$cur_major" ]; then
+    if [ "$ota_minor" -lt "$cur_minor" ] && [ "$ota_minor" -lt "3" ]; then
+            echo "ota_minor <  cur_minor & ota_major <2.3."
+            local_on_ota_stop version_is_new
+            exit 1
+    elif [ "$ota_minor" -eq "$cur_minor" ]; then
+        if [ "$ota_patch" -lt "$cur_patch" ] && [ "$ota_patch" -lt "5" ]; then
+            echo "ota_patch <  cur_patch  && ota_patch < 2.3.5. "
+            local_on_ota_stop version_is_new
+            exit 1
+        fi
+    fi
 fi
+
 
 ota_site_dir=$ota_site/ota_v$ota_current_version
 ota_site_version_ok=$ota_site/ota_v$ota_current_version/ota_v$ota_current_version.ok

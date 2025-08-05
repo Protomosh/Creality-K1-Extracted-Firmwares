@@ -35,7 +35,7 @@ get_cfg_version()
     else
         echo "000"
     fi
-}    
+}
 
 # Max backup cfg file count: 5
 # file name like : printer.cfg.1, printer.cfg.2
@@ -104,12 +104,21 @@ copy_config()
 
             gcode_dir=K1
             ;;
+        "K1 SE")
+            if [ "$board" = "CR4CU220812S11" ]; then
+                config_dir=K1_SE_CR4CU220812S11
+            elif [ "$board" = "CR4CU220812S12" ]; then
+                config_dir=K1_SE_CR4CU220812S12
+            else
+                config_dir=K1_SE_CR4CU220812S11
+            fi
+
+            gcode_dir=K1
+            ;;
 
         "K1C")
-            if [ "$board" = "CR4CU220812S12" -a "$structure_version" = "0" ]; then
+            if [ "$board" = "CR4CU220812S12" ]; then
                 config_dir=K1C_CR4CU220812S12
-            elif [ "$board" = "CR4CU220812S12" -a "$structure_version" = "1" ]; then
-                config_dir=K1C_CR4CU220812S12_1
             else
                 config_dir=
             fi
@@ -117,30 +126,18 @@ copy_config()
             gcode_dir=K1C
             ;;
 
-        "K1 SE")
-            if [ "$board" = "CR4CU220812S12" ]; then
-                config_dir=K1_SE_CR4CU220812S12
-            else
-                config_dir=
-            fi
-
-            gcode_dir=K1_SE
-            ;;
-
         "CR-K1 Max")
             if [ "$board" = "CR4CU220812S11" ]; then
                 config_dir=K1_MAX_CR4CU220812S11
-                gcode_dir=K1_Max
             elif [ "$board" = "CR4CU220812S12" -a "$structure_version" = "0" ]; then
                 config_dir=K1_MAX_CR4CU220812S12
-                gcode_dir=K1_Max
             elif [ "$board" = "CR4CU220812S12" -a "$structure_version" = "1" ]; then
                 config_dir=K1_MAX_CR4CU220812S12_1
-                gcode_dir=K1_Max_1
             else
                 config_dir=
             fi
 
+            gcode_dir=K1_Max
             ;;
 
         "K1 Max SE")
@@ -163,6 +160,15 @@ copy_config()
             gcode_dir=GS_01
             ;;
 
+        "GS-02")
+            if [ "$board" = "CR4CU220812S12" ]; then
+                config_dir=GS_02_CR4CU220812S12
+            else
+                config_dir=
+            fi
+
+            gcode_dir=GS_02
+            ;;
         *)
             config_dir=
             gcode_dir=
@@ -174,6 +180,7 @@ copy_config()
         echo "config_dir is invalid!"
         exit 0
     }
+    #config_dir=K1_SE_CR4CU220812S12
 
     CONFIG_PATH=$ROM_CONFIG_DIR/${config_dir}
 
@@ -197,6 +204,15 @@ copy_config()
                 cp -af ${CONFIG_PATH}/gcode_macro.cfg $PRINTER_CONFIG_DIR/
                 sync
             }
+
+            [ -f $PRINTER_CONFIG_DIR/box.cfg ] || {
+                [ -f ${CONFIG_PATH}/box.cfg ] && {
+                    echo "no box.cfg, so copy"
+                    cp -af ${CONFIG_PATH}/box.cfg $PRINTER_CONFIG_DIR/
+                    sync
+                }
+            }
+
         else
             # keep printer.cfg
             ls "${CONFIG_PATH}"/*.cfg | grep -v printer.cfg | xargs -I {} cp -af {} $PRINTER_CONFIG_DIR/
@@ -273,3 +289,4 @@ case "$1" in
 esac
 
 exit $?
+

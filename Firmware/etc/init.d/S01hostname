@@ -17,9 +17,6 @@ set_hostname_with_model_mac()
             "K1C")
                 model="K1C"
                 ;;
-            "K1 SE")
-                model="K1SE"
-                ;;
             "CR-K1 Max")
                 model="K1Max"
                 ;;
@@ -28,6 +25,9 @@ set_hostname_with_model_mac()
                 ;;
             "GS-01")
                 model="GS01"
+                ;;
+            "GS-02")
+                model="GS02"
                 ;;
             *)
                 ;;

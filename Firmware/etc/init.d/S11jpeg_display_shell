@@ -27,6 +27,10 @@ jpeg_display()
         "GS-01")
             logofile=${theme}_landscape_rot180_${width}x${height}.jpg
             ;;
+            
+        "GS-02")
+            logofile=${theme}_landscape_rot180_${width}x${height}.jpg
+            ;;
 
         *)
             logofile=test.jpeg
